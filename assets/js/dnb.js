@@ -158,6 +158,38 @@
   }
   function stopSilent() { clearInterval(silentTimer); silentTimer = null; }
 
+  /* Optional real track: drop an mp3 at assets/audio/track.mp3 and it replaces the generative loop.
+     Beats for the visuals are detected live from the audio (low band = kick, mid band = snare). */
+  const TRACK = 'assets/audio/track.mp3';
+  let hasTrack = false, trackEl = null, trackSrc = null, beatRAF = null;
+  fetch(TRACK, { method: 'HEAD' }).then(r => { hasTrack = r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || 'audio'); }).catch(() => {});
+  const bands = { k: { avg: 0, last: 0 }, s: { avg: 0, last: 0 } };
+  let beatCount = 0;
+  function detect() {
+    beatRAF = requestAnimationFrame(detect);
+    if (!audioOn || !analyser) return;
+    const a = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(a);
+    const now = performance.now();
+    const band = (lo, hi) => { let t = 0; for (let i = lo; i < hi; i++) t += a[i]; return t / (hi - lo); };
+    const hit = (b, v, ratio, min, gap, type) => {
+      b.avg = b.avg * .93 + v * .07;
+      if (v > b.avg * ratio && v > min && now - b.last > gap) { b.last = now; emit(type, {}); return true; }
+      return false;
+    };
+    if (hit(bands.k, band(1, 4), 1.18, 150, 190, 'kick') && ++beatCount % 8 === 0) emit('bar', { bar: beatCount / 8 });
+    hit(bands.s, band(18, 48), 1.25, 70, 220, 'snare');
+  }
+  async function playTrack() {
+    if (!trackEl) {
+      trackEl = new Audio(TRACK); trackEl.loop = true; trackEl.crossOrigin = 'anonymous'; trackEl.preload = 'auto';
+      trackSrc = ctx.createMediaElementSource(trackEl);
+      const g = ctx.createGain(); g.gain.value = 1; trackSrc.connect(g); g.connect(analyser);
+    }
+    await trackEl.play();
+    if (!beatRAF) detect();
+    if (!dropped) { dropped = true; setTimeout(() => emit('drop', {}), 150); }
+  }
+
   const DnB = {
     bpm: BPM,
     on(fn) { listeners.push(fn); },
@@ -166,13 +198,15 @@
       stopSilent();
       if (!ctx) build();
       if (ctx.state === 'suspended') await ctx.resume();
+      if (hasTrack) { audioOn = true; emit('sound', true); try { await playTrack(); } catch (e) { hasTrack = false; } if (hasTrack) return; }
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(.8, ctx.currentTime, .05);
       if (!running) { running = true; step = dropped ? INTRO_BARS * 16 : 0; dropped = true; nextTime = ctx.currentTime + .06; timer = setInterval(tick, 25); }
       audioOn = true; emit('sound', true);
     },
     pause() {
-      if (ctx) {
+      if (trackEl && !trackEl.paused) trackEl.pause();
+      if (ctx && !hasTrack) {
         master.gain.setTargetAtTime(0, ctx.currentTime, .05);
         setTimeout(() => { if (!audioOn && ctx) { clearInterval(timer); running = false; ctx.suspend(); } }, 300);
       }
