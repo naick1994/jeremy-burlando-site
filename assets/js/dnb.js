@@ -163,31 +163,41 @@
   const TRACK = 'assets/audio/track.mp3';
   let hasTrack = false, trackEl = null, trackSrc = null, beatRAF = null;
   fetch(TRACK, { method: 'HEAD' }).then(r => { hasTrack = r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || 'audio'); }).catch(() => {});
+  const DROPS = [28.0, 94.95]; // seconds where the track drops (visual "drop" hit)
+  let det = null, dropIdx = 0, lastT = 0, prev = null;
   const bands = { k: { avg: 0, last: 0 }, s: { avg: 0, last: 0 } };
   let beatCount = 0;
   function detect() {
     beatRAF = requestAnimationFrame(detect);
-    if (!audioOn || !analyser) return;
-    const a = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(a);
+    if (!audioOn || !det || !trackEl) return;
+    const t = trackEl.currentTime;
+    if (t < lastT) dropIdx = 0; lastT = t;               // looped
+    if (dropIdx < DROPS.length && t >= DROPS[dropIdx]) { emit('drop', {}); dropIdx++; }
+    const a = new Uint8Array(det.frequencyBinCount); det.getByteFrequencyData(a);
+    if (!prev) prev = new Uint8Array(a.length);
     const now = performance.now();
-    const band = (lo, hi) => { let t = 0; for (let i = lo; i < hi; i++) t += a[i]; return t / (hi - lo); };
-    const hit = (b, v, ratio, min, gap, type) => {
-      b.avg = b.avg * .93 + v * .07;
-      if (v > b.avg * ratio && v > min && now - b.last > gap) { b.last = now; emit(type, {}); return true; }
-      return false;
+    // spectral flux: only rises count, so a sustained bass line does not mask the kick
+    const flux = (lo, hi) => { let v = 0; for (let i = lo; i < hi; i++) { const d = a[i] - prev[i]; if (d > 0) v += d; } return v / (hi - lo); };
+    const fk = flux(1, 5), fs = flux(30, 120);
+    prev.set(a);
+    const hit = (b, v, k, min, gap, type) => {
+      const fire = v > b.avg * k + min && now - b.last > gap;
+      b.avg = b.avg * .92 + v * .08;
+      if (fire) { b.last = now; emit(type, {}); }
+      return fire;
     };
-    if (hit(bands.k, band(1, 4), 1.18, 150, 190, 'kick') && ++beatCount % 8 === 0) emit('bar', { bar: beatCount / 8 });
-    hit(bands.s, band(18, 48), 1.25, 70, 220, 'snare');
+    if (hit(bands.k, fk, window.JB_KR || 1.6, window.JB_KM || 9, 160, 'kick') && ++beatCount % 8 === 0) emit('bar', { bar: beatCount / 8 });
+    hit(bands.s, fs, window.JB_SR || 1.6, window.JB_SM || 5, 180, 'snare');
   }
   async function playTrack() {
     if (!trackEl) {
       trackEl = new Audio(TRACK); trackEl.loop = true; trackEl.crossOrigin = 'anonymous'; trackEl.preload = 'auto';
       trackSrc = ctx.createMediaElementSource(trackEl);
-      const g = ctx.createGain(); g.gain.value = 1; trackSrc.connect(g); g.connect(analyser);
+      det = ctx.createAnalyser(); det.fftSize = 1024; det.smoothingTimeConstant = .15;
+      const g = ctx.createGain(); g.gain.value = 1; trackSrc.connect(g); g.connect(analyser); trackSrc.connect(det);
     }
     await trackEl.play();
     if (!beatRAF) detect();
-    if (!dropped) { dropped = true; setTimeout(() => emit('drop', {}), 150); }
   }
 
   const DnB = {

@@ -54,7 +54,7 @@
 
   const overlays = `
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
-  <div class="grain"></div><div class="flash" id="flash"></div>
+  <div class="grain"></div><div class="flash" id="flash"></div><div class="fx-vig"></div><div class="fx-slice" id="fxSlice"><i></i><i></i><i></i></div><div class="fx-inv" id="fxInv"></div>
   <div class="cursor" id="cursor"><i></i><span id="cursorLabel">View</span></div>
   <div class="wipe" id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wipe__t wide" id="wipeT"></div>

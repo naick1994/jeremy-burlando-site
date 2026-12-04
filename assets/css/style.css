@@ -77,6 +77,16 @@ b,strong{font-weight:700;color:var(--white)}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain .5s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
+.fx-inv{position:fixed;inset:0;z-index:988;pointer-events:none;background:#fff;mix-blend-mode:difference;opacity:0}
+.fx-slice{position:fixed;inset:0;z-index:987;pointer-events:none;opacity:0;mix-blend-mode:difference}
+.fx-slice i{position:absolute;left:-15vw;right:-15vw;background:linear-gradient(90deg,#ff2a14,#ff7a1a 40%,#fff 41%,#0fd6ff 42%,#ff2a14)}
+.fx-vig{position:fixed;inset:0;z-index:986;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.85));opacity:0}
+.amped .fx-vig{opacity:calc(var(--kick)*.75)}
+.amped .wide{text-shadow:calc(var(--snare)*7px) 0 rgb(255 42 20 / calc(var(--snare)*.75)),calc(var(--snare)*-7px) 0 rgb(15 214 255 / calc(var(--snare)*.55))}
+.amped .hero__name{transform:translateY(-58%) skewX(calc(var(--snare)*-6deg)) scale(calc(1 + var(--kick)*.035))}
+.amped .h1,.amped .h2{transform:translateX(calc(var(--snare)*5px))}
+.amped main :not(.hero__img):not(.hero__strobe) > img{filter:grayscale(1) contrast(calc(1 + var(--kick)*.4))}
+.amped .hero__img img{filter:grayscale(1) brightness(1.6) contrast(calc(1.18 + var(--kick)*.35))}
 .flash{position:fixed;inset:0;pointer-events:none;z-index:989;background:var(--white);opacity:0;mix-blend-mode:overlay}
 .cursor{position:fixed;left:0;top:0;width:34px;height:34px;pointer-events:none;z-index:1300;display:none}
 .cursor i{position:absolute;inset:0;background:var(--red);-webkit-mask:url(../img/x-brush.png) center/contain no-repeat;mask:url(../img/x-brush.png) center/contain no-repeat;transform:scale(calc(.7 + var(--kick)*.5)) rotate(calc(var(--snare)*25deg));transition:background .2s}
@@ -453,7 +463,7 @@ b,strong{font-weight:700;color:var(--white)}
 .gs .rv-img{clip-path:inset(100% 0 0 0)}
 
 @media (prefers-reduced-motion:reduce){
-  .grain{animation:none}.hero__strobe,.flash{display:none}
+  .grain{animation:none}.hero__strobe,.flash,.fx-inv,.fx-slice,.fx-vig{display:none}
 }
 
 @media (max-width:760px){img[style*="--mpos"]{object-position:var(--mpos)!important}}

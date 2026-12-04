@@ -11,12 +11,14 @@
 
   /* ================= BEAT ================= */
   let kick = 0, snare = 0;
+  let kicks = 0;
   DnB.on((type, d) => {
     const amp = d && d.silent ? .4 : 1;
-    if (type === 'kick') kick = Math.max(kick, amp);
-    if (type === 'snare') { snare = Math.max(snare, amp); strobe(amp); }
+    const loud = amp === 1 && DnB.playing && !reduce;
+    if (type === 'kick') { kick = Math.max(kick, amp); if (loud && ++kicks % 16 === 0) invert(2, 55); }
+    if (type === 'snare') { snare = Math.max(snare, amp); strobe(amp); if (loud) { flash(.32, .22); if (Math.random() < .4) slice(); } }
     if (type === 'drop') drop();
-    if (type === 'sound') { $('#soundLabel').textContent = d ? 'Sound on' : 'Sound off'; sessionStorage.setItem('jb-sound', d ? '1' : '0'); }
+    if (type === 'sound') { root.classList.toggle('amped', !!d); $('#soundLabel').textContent = d ? 'Sound on' : 'Sound off'; sessionStorage.setItem('jb-sound', d ? '1' : '0'); }
   });
   const bars = $$('#bars i');
   (function loop() {
@@ -42,8 +44,20 @@
     el.style.transition = 'none'; el.style.opacity = .5;
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'opacity .22s'; el.style.opacity = 0; }));
   }
+  /* jungle fx: negative blinks + glitch slices */
+  const inv = $('#fxInv'), sl = $('#fxSlice');
+  function invert(times = 1, ms = 60) {
+    if (reduce || !inv) return;
+    let n = 0;
+    (function blink() { inv.style.opacity = 1; setTimeout(() => { inv.style.opacity = 0; if (++n < times) setTimeout(blink, ms); }, ms); })();
+  }
+  function slice() {
+    if (reduce || !sl) return;
+    [...sl.children].forEach(b => { const top = Math.random() * 90, h = 2 + Math.random() * 9; b.style.top = top + 'vh'; b.style.height = h + 'vh'; b.style.transform = `translateX(${(Math.random() * 2 - 1) * 12}vw)`; });
+    sl.style.opacity = 1; setTimeout(() => { sl.style.opacity = 0; }, 70 + Math.random() * 60);
+  }
   function drop() {
-    flash(.9, .9);
+    flash(.95, 1.1); invert(5, 45); setTimeout(slice, 120); setTimeout(slice, 260);
     if (!G || reduce || !$('#hero')) return;
     G.fromTo('.hero__img', { scale: 1.25, filter: 'brightness(2)' }, { scale: 1, filter: 'brightness(1)', duration: 1.3, ease: 'expo.out', clearProps: 'filter' });
     G.fromTo('.hero__name .l', { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: .08, duration: 1, ease: 'expo.out' });
