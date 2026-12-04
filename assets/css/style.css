@@ -361,6 +361,7 @@ b,strong{font-weight:700;color:var(--white)}
 .prt:hover .pn{color:var(--white)}
 .prt__since{margin-top:16px}
 .prt__img{aspect-ratio:16/10;overflow:hidden}
+.prt__img--tall{aspect-ratio:4/5}
 .prt__img img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:transform 1s var(--ease)}
 .prt:hover .prt__img img{transform:scale(1.06)}
 @media (max-width:900px){.prt{grid-template-columns:1fr}}
