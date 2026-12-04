@@ -33,7 +33,7 @@
     flashEl.style.transition = 'none'; flashEl.style.opacity = o;
     requestAnimationFrame(() => requestAnimationFrame(() => { flashEl.style.transition = `opacity ${dur}s`; flashEl.style.opacity = 0; }));
   }
-  const frames = ['c-spray', 'c-profile', 'c-sky', 'trophy', 'c-kota', 'podium-2024'].map(n => `assets/img/${n}.jpg`);
+  const frames = ['c-spray', 'c-profile', 'c-sky', 'trophy', 'c-kota', 'world-title-2024'].map(n => `assets/img/${n}.jpg`);
   let fi = 0, heroOn = false;
   function strobe(amp) {
     const el = $('#strobe');
