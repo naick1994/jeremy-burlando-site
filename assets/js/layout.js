@@ -44,7 +44,7 @@
     <div class="ftr__cols label">
       <div class="ftr__logo"><img src="assets/img/logo.svg" alt="Jeremy Burlando" loading="lazy"></div>
       <div><h4>Site</h4>${PAGES.map(p => `<a href="${p[0]}">${p[1]}</a>`).join('')}</div>
-      <div><h4>Follow</h4><a href="${IG}" target="_blank" rel="noopener">Instagram · 45K</a><a href="${YT}" target="_blank" rel="noopener">YouTube</a><a href="${FB}" target="_blank" rel="noopener">Facebook</a></div>
+      <div><h4>Follow</h4><a href="${IG}" target="_blank" rel="noopener">Instagram · 51K</a><a href="${YT}" target="_blank" rel="noopener">YouTube · 2.4K</a><a href="${FB}" target="_blank" rel="noopener">Facebook · 10K</a></div>
       <div><h4>Contact</h4><a href="mailto:${MAIL}">${MAIL}</a><a href="tel:+34642364146">+34 642 364 146</a><a href="https://wa.me/34642364146" target="_blank" rel="noopener">WhatsApp</a></div>
       <div><h4>Base</h4><span>El Médano</span><br><span>Tenerife · Canary Islands</span></div>
     </div>

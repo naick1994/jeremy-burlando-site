@@ -126,7 +126,19 @@
   function initPage(main) {
     markActive();
     heroOn = false;
+    setTimeout(() => fitHeads(), 60); document.fonts && document.fonts.ready.then(() => fitHeads());
+    if (!window.__fitR) { window.__fitR = 1; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => window.__fit && window.__fit(), 150); }); }
+    window.__fit = () => fitHeads();
     const page = main.dataset.page;
+
+    /* instagram: real embeds, loaded only when present */
+    if (main.querySelector('.instagram-media')) {
+      const run = () => window.instgrm && window.instgrm.Embeds.process();
+      if (window.instgrm) run();
+      else if (!document.getElementById('igjs')) { const sc = document.createElement('script'); sc.id = 'igjs'; sc.async = true; sc.src = 'https://www.instagram.com/embed.js'; sc.onload = run; document.body.appendChild(sc); }
+      const cur = document.getElementById('cursor'), feed = main.querySelector('.igfeed');
+      if (cur && feed) { feed.addEventListener('mouseenter', () => cur.style.opacity = 0); feed.addEventListener('mouseleave', () => cur.style.opacity = ''); }
+    }
 
     /* contact form (works without gsap) */
     const form = $('#contactForm', main);
@@ -167,6 +179,15 @@
 
     const mm = G.matchMedia(); cleanups.push(() => mm.revert());
 
+    /* fit big headings: never cut a word on narrow screens */
+    const fitHeads = () => $$('.h1, .h2, .h3.wide, .ftr__cta h2, .cta h2', main.parentElement || main).forEach(el => {
+      el.style.fontSize = '';
+      const box = el.getBoundingClientRect(); if (!box.width) return;
+      let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+      const words = () => { const ws = el.querySelectorAll('.w'); return ws.length ? [...ws] : [el]; };
+      const over = () => words().some(w => w.getBoundingClientRect().right > box.right + 1 || w.scrollWidth > box.width + 1);
+      while (over() && fs > 18 && n++ < 40) { fs *= .94; el.style.fontSize = fs + 'px'; }
+    });
     /* split headings */
     $$('.split', main).forEach(el => {
       if (!el.dataset.done) {
@@ -190,7 +211,7 @@
     $$('[data-parallax]', main).forEach(img => G.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
 
     /* counters */
-    $$('.count', main).forEach(el => { const o = { v: 0 }; G.to(o, { v: +el.dataset.to, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' }, onUpdate: () => el.textContent = Math.round(o.v) }); });
+    $$('.count', main).forEach(el => { const o = { v: 0 }; G.to(o, { v: +el.dataset.to, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' }, onUpdate: () => el.textContent = el.dataset.dec ? o.v.toFixed(+el.dataset.dec) : Math.round(o.v) }); });
 
     /* tickers */
     $$('.ticker', main).forEach(tk => {
